@@ -426,7 +426,8 @@ def gibbs_deconvolve_immunopeptidome(
 
     for it in range(n_iterations):
         order = rng.permutation(n)
-        for i in order:
+        for i_np in order:
+            i = int(i_np)
             old_c = int(assign[i])
             cluster_n[old_c] -= 1
             aas = seq_idx[i]

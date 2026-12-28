@@ -223,11 +223,12 @@ def optimize_vaccine_cassette(
 
             move = float(rng.random())
             if move < 0.42:
-                i, j = rng.choice(n, size=2, replace=False)
-                cand_order[i], cand_order[j] = cand_order[j], cand_order[i]
+                pair = rng.choice(n, size=2, replace=False)
+                a_idx, b_idx = int(pair[0]), int(pair[1])
+                cand_order[a_idx], cand_order[b_idx] = cand_order[b_idx], cand_order[a_idx]
             elif move < 0.72:
-                i, j = sorted(int(v) for v in rng.choice(n, size=2, replace=False))
-                cand_order[i: j + 1] = reversed(cand_order[i: j + 1])
+                a_idx, b_idx = sorted(int(v) for v in rng.choice(n, size=2, replace=False))
+                cand_order[a_idx: b_idx + 1] = reversed(cand_order[a_idx: b_idx + 1])
             else:
                 pos = int(rng.integers(0, n - 1))
                 cand_linkers[pos] = resolved_linkers[int(rng.integers(0, len(resolved_linkers)))]

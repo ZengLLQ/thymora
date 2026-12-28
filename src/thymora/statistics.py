@@ -298,7 +298,7 @@ def sobol_and_morris_sensitivity(
     d = len(bounds)
 
     def _scale(u: np.ndarray) -> np.ndarray:
-        return lo + u * (hi - lo)
+        return np.asarray(lo + u * (hi - lo), dtype=np.float64)
 
     baseline = float(model_fn(0.5 * (lo + hi)))
     ua = _latin_hypercube(n_sobol, d, rng)
@@ -332,14 +332,15 @@ def sobol_and_morris_sensitivity(
         order = rng.permutation(d)
         u_cur = u0.copy()
         f_cur = f0
-        for j in order:
+        for j_np in order:
+            jj = int(j_np)
             u_next = u_cur.copy()
-            u_next[j] = min(1.0, u_cur[j] + delta)
-            step = u_next[j] - u_cur[j]
+            u_next[jj] = min(1.0, u_cur[jj] + delta)
+            step = u_next[jj] - u_cur[jj]
             if step <= 1e-9:
                 continue
             f_next = float(model_fn(_scale(u_next)))
-            ee_map[names[j]].append((f_next - f_cur) / step)
+            ee_map[names[jj]].append((f_next - f_cur) / step)
             u_cur = u_next
             f_cur = f_next
 
