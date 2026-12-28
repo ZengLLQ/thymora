@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test-matrix:
+    name: Python ${{ matrix.python-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.11", "3.12"]
+
+    env:
+      PYTHONIOENCODING: "utf-8"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Upgrade pip and install package
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Compile bytecode check
+        run: python -m compileall -q src tests examples
+
+      - name: Run lint and type checks (Ubuntu 3.12)
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        run: |
+          flake8 src tests examples --max-line-length=110 --extend-ignore=E203,W503
+          mypy src/thymora
+
+      - name: Run pytest suite
+        run: pytest -v
+
+      - name: Run CLI subcommand smoke tests
+        run: |
+          thymora --help
+          python -m thymora.cli demo --seed 42 --quick
+          python -m thymora.cli repertoire --seed 42 --n-clones 40
+          python -m thymora.cli deconvolve --seed 42 --n-peptides 90 --iterations 35
+          python -m thymora.cli prioritize --seed 42 --n-mutations 18
+          python -m thymora.cli vaccine --seed 42 --n-epitopes 6 --n-mutations 16
+          python -m thymora.cli simulate --seed 42 --days 80 --with-sde
+          python -m thymora.cli benchmark --seed 42 --quick
+
+      - name: Run standalone example scripts
+        run: |
+          python examples/01_repertoire_vdj_and_lineage.py
+          python examples/02_immunopeptidome_deconvolution.py
+          python examples/03_neoantigen_vaccine_design.py
+          python examples/04_tumor_immune_dynamics.py
